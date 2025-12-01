@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hồ sơ cá nhân</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --text: #1f2933;
+      --muted: #4b5563;
+      --accent: #2563eb;
+      --shadow: 0 10px 40px rgba(31, 41, 51, 0.12);
+    }
+
+    body.dark {
+      --bg: #0f172a;
+      --card: #111827;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --accent: #38bdf8;
+      --shadow: 0 10px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 10% 20%, rgba(37, 99, 235, 0.12), transparent 25%),
+        radial-gradient(circle at 90% 10%, rgba(56, 189, 248, 0.12), transparent 25%),
+        radial-gradient(circle at 50% 80%, rgba(16, 185, 129, 0.12), transparent 25%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    .shell {
+      width: min(1100px, 100%);
+      background: linear-gradient(120deg, rgba(37, 99, 235, 0.12), rgba(16, 185, 129, 0.08) 40%, transparent), var(--card);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      padding: 32px;
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 24px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .shell::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.15), transparent 30%),
+        radial-gradient(circle at 80% 0%, rgba(255, 255, 255, 0.08), transparent 25%);
+    }
+
+    .toggle-theme {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 18px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(37, 99, 235, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.3s ease;
+    }
+
+    .toggle-theme:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 15px 30px rgba(37, 99, 235, 0.45);
+    }
+
+    header {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 18px;
+      align-items: center;
+    }
+
+    .avatar {
+      width: 120px;
+      height: 120px;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 4px solid rgba(37, 99, 235, 0.25);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.12);
+    }
+
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 28px;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .section {
+      margin-top: 24px;
+      padding: 20px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(10px);
+      position: relative;
+    }
+
+    body.dark .section {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+
+    .section h2 {
+      margin: 0 0 10px;
+      font-size: 18px;
+      letter-spacing: 0.2px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .bio {
+      font-size: 15px;
+      line-height: 1.6;
+      margin: 0;
+    }
+
+    .skills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 12px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .skills li {
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(37, 99, 235, 0.12);
+      color: var(--text);
+      font-weight: 600;
+      letter-spacing: 0.1px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+      border: 1px solid rgba(37, 99, 235, 0.2);
+      transition: transform 0.2s ease;
+    }
+
+    .skills li:hover {
+      transform: translateY(-2px);
+    }
+
+    .qr-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .qr-card {
+      padding: 16px;
+      border-radius: 14px;
+      background: rgba(37, 99, 235, 0.08);
+      border: 1px dashed rgba(37, 99, 235, 0.35);
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .qr-image {
+      width: 90px;
+      height: 90px;
+      border-radius: 10px;
+      background: white;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.05);
+    }
+
+    .qr-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .qr-card strong {
+      font-size: 16px;
+    }
+
+    .qr-card span {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .music {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .music label {
+      font-weight: 600;
+      letter-spacing: 0.1px;
+    }
+
+    .music input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(37, 99, 235, 0.25);
+      background: rgba(255, 255, 255, 0.65);
+      color: var(--text);
+      outline: none;
+      font-size: 14px;
+    }
+
+    .music button {
+      align-self: flex-start;
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 30px rgba(37, 99, 235, 0.35);
+      transition: transform 0.2s ease;
+    }
+
+    .music button:hover {
+      transform: translateY(-2px);
+    }
+
+    iframe.music-frame {
+      width: 100%;
+      height: 0;
+      border: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    @media (max-width: 900px) {
+      .shell {
+        grid-template-columns: 1fr;
+      }
+
+      header {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+
+      .avatar {
+        justify-self: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <button class="toggle-theme" type="button" id="theme-toggle" aria-label="Chuyển giao diện">🌞/🌜</button>
+
+    <div>
+      <header>
+        <div class="avatar">
+          <img src="https://images.unsplash.com/photo-1527980965255-d3b416303d12?auto=format&fit=crop&w=400&q=80" alt="Ảnh đại diện" />
+        </div>
+        <div>
+          <h1>Nguyễn Văn A</h1>
+          <p class="subtitle">UI/UX Designer • Front-end Developer</p>
+          <p class="bio">Đam mê xây dựng sản phẩm thân thiện, hiện đại và tinh gọn. Luôn học hỏi và tối ưu trải nghiệm người dùng trong từng chi tiết.</p>
+        </div>
+      </header>
+
+      <div class="section">
+        <h2>Kỹ năng nổi bật</h2>
+        <ul class="skills">
+          <li>Figma</li>
+          <li>Adobe XD</li>
+          <li>React</li>
+          <li>Tailwind CSS</li>
+          <li>Design System</li>
+          <li>Prototyping</li>
+        </ul>
+      </div>
+
+      <div class="section">
+        <h2>Mạng xã hội</h2>
+        <p class="bio">Kết nối và cộng tác thông qua Zalo, chuyển khoản nhanh qua ngân hàng.</p>
+        <div class="qr-grid">
+          <div class="qr-card">
+            <div class="qr-image">
+              <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><rect width='200' height='200' fill='%23fff'/><text x='50%' y='50%' text-anchor='middle' font-size='32' font-family='monospace' fill='%23000' dy='10'>ZALO</text></svg>" alt="QR Zalo" />
+            </div>
+            <div>
+              <strong>Kết nối Zalo</strong>
+              <br />
+              <span>Quét mã để chat nhanh</span>
+            </div>
+          </div>
+          <div class="qr-card">
+            <div class="qr-image">
+              <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><rect width='200' height='200' fill='%23fff'/><text x='50%' y='50%' text-anchor='middle' font-size='32' font-family='monospace' fill='%23000' dy='10'>BANK</text></svg>" alt="QR ngân hàng" />
+            </div>
+            <div>
+              <strong>Chuyển khoản ngân hàng</strong>
+              <br />
+              <span>Hỗ trợ thanh toán nhanh</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section music">
+      <div>
+        <h2>Nhạc nền YouTube</h2>
+        <p class="bio">Dán link YouTube (dạng https://www.youtube.com/watch?v=...) để phát nhạc nền. Trang sẽ tự chuyển sang dạng nhúng.</p>
+      </div>
+      <label for="youtube-link">Link YouTube</label>
+      <input id="youtube-link" type="url" placeholder="https://www.youtube.com/watch?v=..." value="https://www.youtube.com/watch?v=jfKfPfyJRdk" />
+      <button id="play-music" type="button">Phát nhạc</button>
+      <iframe class="music-frame" id="music-frame" allow="autoplay; encrypted-media" title="Nhạc nền"></iframe>
+    </div>
+  </div>
+
+  <script>
+    const themeToggle = document.getElementById('theme-toggle');
+    const musicFrame = document.getElementById('music-frame');
+    const youtubeInput = document.getElementById('youtube-link');
+    const playButton = document.getElementById('play-music');
+
+    const applyTheme = (mode) => {
+      document.body.classList.toggle('dark', mode === 'dark');
+      localStorage.setItem('theme', mode);
+      themeToggle.textContent = mode === 'dark' ? '🌜 Sáng' : '🌞 Tối';
+    };
+
+    themeToggle.addEventListener('click', () => {
+      const newMode = document.body.classList.contains('dark') ? 'light' : 'dark';
+      applyTheme(newMode);
+    });
+
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    applyTheme(savedTheme);
+
+    const toEmbed = (url) => {
+      try {
+        const id = new URL(url).searchParams.get('v');
+        if (!id) return '';
+        return `https://www.youtube.com/embed/${id}?autoplay=1&mute=0&loop=1&playlist=${id}`;
+      } catch (err) {
+        return '';
+      }
+    };
+
+    playButton.addEventListener('click', () => {
+      const embed = toEmbed(youtubeInput.value.trim());
+      if (embed) {
+        musicFrame.src = embed;
+      } else {
+        alert('Vui lòng nhập đúng định dạng link YouTube!');
+      }
+    });
+
+    // Chặn mở devtools và view-source
+    window.addEventListener('keydown', (event) => {
+      const blocked = (event.key === 'F12') || (event.ctrlKey && event.key.toLowerCase() === 'u');
+      if (blocked) {
+        event.preventDefault();
+        alert('Tính năng này đã bị khóa để bảo vệ nội dung.');
+      }
+    });
+  </script>
+</body>
+</html>
