@@ -258,12 +258,64 @@
       transform: translateY(-2px);
     }
 
+    .music-overlay {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      width: min(380px, calc(100% - 32px));
+      background: var(--card);
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 14px;
+      display: none;
+      grid-template-rows: auto 1fr;
+      gap: 10px;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+    }
+
+    .music-overlay.visible {
+      display: grid;
+    }
+
+    .overlay-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .overlay-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .close-overlay {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: var(--text);
+      border-radius: 10px;
+      cursor: pointer;
+      padding: 6px 10px;
+      font-weight: 700;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .close-overlay:hover {
+      background: rgba(255, 255, 255, 0.18);
+      transform: translateY(-1px);
+    }
+
     iframe.music-frame {
       width: 100%;
-      height: 0;
+      height: 210px;
       border: 0;
-      opacity: 0;
-      pointer-events: none;
+      border-radius: 12px;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+      background: #000;
     }
 
     @media (max-width: 900px) {
@@ -341,18 +393,27 @@
     <div class="section music">
       <div>
         <h2>Nhạc nền YouTube</h2>
-        <p class="bio">Dán link YouTube (dạng https://www.youtube.com/watch?v=...) để phát nhạc nền. Trang sẽ tự chuyển sang dạng nhúng.</p>
+        <p class="bio">Dán link YouTube (dạng https://www.youtube.com/watch?v=...) để phát nhạc nền dưới dạng overlay nổi.</p>
       </div>
       <label for="youtube-link">Link YouTube</label>
       <input id="youtube-link" type="url" placeholder="https://www.youtube.com/watch?v=..." value="https://www.youtube.com/watch?v=jfKfPfyJRdk" />
-      <button id="play-music" type="button">Phát nhạc</button>
-      <iframe class="music-frame" id="music-frame" allow="autoplay; encrypted-media" title="Nhạc nền"></iframe>
+      <button id="play-music" type="button">Phát nhạc trong overlay</button>
     </div>
+  </div>
+
+  <div class="music-overlay" id="music-overlay" aria-hidden="true">
+    <div class="overlay-head">
+      <p class="overlay-title">Đang phát YouTube</p>
+      <button class="close-overlay" type="button" id="close-overlay" aria-label="Đóng trình phát">✕</button>
+    </div>
+    <iframe class="music-frame" id="music-frame" allow="autoplay; encrypted-media" title="Nhạc nền"></iframe>
   </div>
 
   <script>
     const themeToggle = document.getElementById('theme-toggle');
     const musicFrame = document.getElementById('music-frame');
+    const musicOverlay = document.getElementById('music-overlay');
+    const closeOverlay = document.getElementById('close-overlay');
     const youtubeInput = document.getElementById('youtube-link');
     const playButton = document.getElementById('play-music');
 
@@ -380,14 +441,28 @@
       }
     };
 
+    const openOverlay = (src) => {
+      musicFrame.src = src;
+      musicOverlay.classList.add('visible');
+      musicOverlay.setAttribute('aria-hidden', 'false');
+    };
+
+    const hideOverlay = () => {
+      musicOverlay.classList.remove('visible');
+      musicOverlay.setAttribute('aria-hidden', 'true');
+      musicFrame.src = '';
+    };
+
     playButton.addEventListener('click', () => {
       const embed = toEmbed(youtubeInput.value.trim());
       if (embed) {
-        musicFrame.src = embed;
+        openOverlay(embed);
       } else {
         alert('Vui lòng nhập đúng định dạng link YouTube!');
       }
     });
+
+    closeOverlay.addEventListener('click', hideOverlay);
 
     // Chặn mở devtools và view-source
     window.addEventListener('keydown', (event) => {
